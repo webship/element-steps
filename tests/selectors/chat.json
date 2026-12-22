@@ -1,0 +1,7 @@
+{
+  "css": {
+    "chat login error": ".mx_Login_error",
+    "chat notices": ".mx_ToastContainer",
+    "chat timeline message": "[data-testid=\"event-tile\"]"
+  }
+}

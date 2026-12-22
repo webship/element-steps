@@ -1,0 +1,46 @@
+# The homeserver's settings, written by the build script into .ddev/chat-data/synapse/homeserver.yaml with the
+# project's address in place of @SERVER_NAME@ and the secrets it makes once (.ddev/chat-data/secrets, 0600) in place of
+# the @…_SECRET@ names. A local test server: no federation, no stats report, no metrics, no URL previews, no
+# registration (the build script adds the accounts through the shared-secret admin API), and rate limits wide enough for
+# a suite that signs in at each scenario.
+server_name: "@SERVER_NAME@"
+public_baseurl: "https://@SERVER_NAME@/"
+pid_file: /data/homeserver.pid
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: true
+    bind_addresses: ['0.0.0.0']
+    resources:
+      - names: [client]
+        compress: false
+database:
+  name: sqlite3
+  args:
+    database: /data/homeserver.db
+media_store_path: /data/media_store
+signing_key_path: /data/signing.key
+registration_shared_secret: "@REGISTRATION_SECRET@"
+macaroon_secret_key: "@MACAROON_SECRET@"
+form_secret: "@FORM_SECRET@"
+enable_registration: false
+report_stats: false
+enable_metrics: false
+url_preview_enabled: false
+trusted_key_servers: []
+suppress_key_server_warning: true
+federation_domain_whitelist: []
+allow_public_rooms_over_federation: false
+presence:
+  enabled: false
+rc_login:
+  address: { per_second: 50, burst_count: 500 }
+  account: { per_second: 50, burst_count: 500 }
+  failed_attempts: { per_second: 50, burst_count: 500 }
+rc_message: { per_second: 50, burst_count: 500 }
+rc_joins:
+  local: { per_second: 50, burst_count: 500 }
+rc_invites:
+  per_room: { per_second: 50, burst_count: 500 }
+  per_user: { per_second: 50, burst_count: 500 }
