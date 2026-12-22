@@ -1,0 +1,14 @@
+node_modules/
+.claude/
+tests/reports/*.json
+tests/reports/*.html
+tests/reports/*.pdf
+screenshots/
+videos/
+*.log
+.DS_Store
+tests/reports/*.txt
+__pycache__/
+site/data/
+
+site/node_modules/
