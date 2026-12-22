@@ -1,0 +1,46 @@
+# The chat server and the web chat app as services of the DDEV project, written by the build script into
+# .ddev/docker-compose.chat.yaml with the images in place of @SERVER_IMAGE@ and @CLIENT_IMAGE@ and the cap in place of
+# @MEMORY_LIMIT@. Both are the official open-source (AGPL-3.0) images at pinned releases.
+#
+#   synapse     the homeserver (port 8008, the client API only: no federation listener, no federation with any other
+#               server, no stats report, no metrics). Its settings, signing key, SQLite database and media live in
+#               .ddev/chat-data of the project (written by the build script), removed with the project folder.
+#   elementweb  the web chat app (static files served by its own nginx on port 8080), with the config.json the build
+#               script writes: the project's own homeserver only, no guests, no registration, no telemetry, no
+#               integration manager, no calls.
+#
+# Neither is published on the host: the web container's nginx sends the project's address to them
+# (site/ddev/nginx-site.conf).
+services:
+  synapse:
+    image: @SERVER_IMAGE@
+    container_name: ddev-${DDEV_SITENAME}-synapse
+    restart: "no"
+    environment:
+      SYNAPSE_CONFIG_PATH: /data/homeserver.yaml
+      UID: "@UID@"
+      GID: "@GID@"
+    expose:
+      - "8008"
+    mem_limit: @MEMORY_LIMIT@
+    memswap_limit: @MEMORY_LIMIT@
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    volumes:
+      - ./chat-data/synapse:/data
+  elementweb:
+    image: @CLIENT_IMAGE@
+    container_name: ddev-${DDEV_SITENAME}-elementweb
+    restart: "no"
+    environment:
+      ELEMENT_WEB_PORT: "8080"
+    expose:
+      - "8080"
+    mem_limit: @MEMORY_LIMIT@
+    memswap_limit: @MEMORY_LIMIT@
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    volumes:
+      - ./chat-data/config.json:/app/config.json:ro
