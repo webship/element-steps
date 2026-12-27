@@ -121,7 +121,8 @@ worldParameters: {
   // action, a page to load. WEBSHIP_WAIT_LOOKUP, WEBSHIP_WAIT_STEP and WEBSHIP_WAIT_PAGE win.
   timeouts: { lookup: 5000, step: 15000, page: 30000 },
   // serverName: the part after ":" of a chat address (default the host of launchUrl; CHAT_SERVER_NAME wins);
-  // noticeWait: how long a step looks for a notice that shows only sometimes, in ms (CHAT_NOTICE_WAIT wins).
+  // noticeWait: how long the page may take to settle before a part that shows only sometimes (a notice, a closed
+  // section) is looked for, once, in ms (CHAT_NOTICE_WAIT wins; without it, webship-js's lookup length).
   chat: { noticeWait: 1500 },
   // … webship-js's own parameters (minWaitTime, screenshot …)
 },
