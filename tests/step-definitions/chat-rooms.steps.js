@@ -105,7 +105,7 @@ Then(/^(?:I |we )*should( not)* be in the room "([^"]*)"$/, async function (nega
 When(/^(?:I |we )*leave the room "([^"]*)"$/, async function (name) {
   const page = this.page;
   const here = h.roomHeader(this).getByRole('heading', { level: 1, name, exact: true });
-  if (!(await h.ifShown(here, h.noticeWait(this)))) await h.openRoom(this, name, false);
+  if (!(await h.shownNow(this, here))) await h.openRoom(this, name, false);
   await h.inRoom(this, name);
   await h.openSettings(this);
   await h.press(this, h.settingsDialog(this), 'Leave room');

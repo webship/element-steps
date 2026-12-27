@@ -16,7 +16,7 @@ const path = require('path');
 const fs = require('fs');
 const {
   waitBudget, eventually, clickLocator, fillLocator, typeLocator, chooseOption, setChecked, ifShown, oneVisible,
-  failure, isTimeout, excerpt, gotoUrl, resolveUrl, resolveUser,
+  failure, isTimeout, excerpt, gotoUrl, resolveUrl, resolveUser, smartSettle,
 } = require('webship-js/tests/step-definitions/webship');
 
 /** The selector preset of this pack: names a project may set to its own selectors in worldParameters.selectors.css. */
@@ -48,7 +48,8 @@ function settings(world) {
 
 /**
  * How long a step looks for something that shows only sometimes (a notice at the foot of the room list, a second
- * confirmation), in ms: CHAT_NOTICE_WAIT, then worldParameters.chat.noticeWait, then 1500.
+ * confirmation), in ms: CHAT_NOTICE_WAIT, then worldParameters.chat.noticeWait (the pack's cucumber.js sets it), then
+ * webship-js's lookup length (waitBudget(world, 'lookup')). No literal.
  *
  * @param {object} world - The cucumber World.
  * @returns {number}
@@ -56,7 +57,21 @@ function settings(world) {
 function noticeWait(world) {
   const fromEnv = Number(process.env.CHAT_NOTICE_WAIT);
   const fromConfig = Number(settings(world).noticeWait);
-  return fromEnv > 0 ? fromEnv : (fromConfig > 0 ? fromConfig : 1500);
+  return fromEnv > 0 ? fromEnv : (fromConfig > 0 ? fromConfig : waitBudget(world, 'lookup'));
+}
+
+/**
+ * Whether a part that shows only sometimes (a notice, a closed section, an open dialog or list) is there: the page is
+ * let settle first (webship-js's smartSettle, within noticeWait), then it is looked at once. A part that is not there
+ * once the page has settled is not there, so a step does not wait out noticeWait for each part that is missing.
+ *
+ * @param {object} world - The cucumber World.
+ * @param {import('playwright').Locator} locator - The part.
+ * @returns {Promise<boolean>}
+ */
+async function shownNow(world, locator) {
+  await smartSettle(world.page, noticeWait(world));
+  return (await locator.filter({ visible: true }).count()) > 0;
 }
 
 /** The homeserver's name: worldParameters.chat.serverName, or the host of launchUrl. */
@@ -139,7 +154,7 @@ async function gone(world, locator, miss, kind = 'step') {
 /**
  * Closes what the app lays over the page for a moment, as a person does: the notices at the foot of the room list
  * ("Back up your chats": "Not now"; a browser or notifications notice: "Dismiss") and the "Introducing Sections" tip.
- * Each is looked for for noticeWait (they show only sometimes); a page holds at most a few.
+ * The page is let settle, then looked at once (shownNow): they show only sometimes; a page holds at most a few.
  *
  * @param {object} world - The cucumber World.
  */
@@ -149,9 +164,8 @@ async function closeNotices(world) {
     .getByRole('button', { name: /^(Not now|Dismiss|Later|OK)$/ })
     .or(page.getByRole('dialog', { name: 'Introducing Sections' }).getByRole('button', { name: 'Ok', exact: true }));
   for (let shownNotices = 0; shownNotices < 4; shownNotices += 1) {
-    const closed = await ifShown(notice, noticeWait(world), (button) => clickLocator(page, button, 'the button that closes a notice', { world }));
-    if (!closed) return;
-    await world.smartSettle();
+    if (!(await shownNow(world, notice))) return;
+    await clickLocator(page, notice.filter({ visible: true }).first(), 'the button that closes a notice', { world });
   }
 }
 
@@ -245,9 +259,8 @@ async function roomNames(world) {
 async function openSections(world) {
   const closedSection = roomList(world).locator('[aria-expanded="false"][aria-label^="Toggle "]');
   for (let opened = 0; opened < 6; opened += 1) {
-    const found = await ifShown(closedSection, noticeWait(world), (toggle) => clickLocator(world.page, toggle, 'a closed section of the room list', { world }));
-    if (!found) return;
-    await world.smartSettle();
+    if (!(await shownNow(world, closedSection))) return;
+    await clickLocator(world.page, closedSection.filter({ visible: true }).first(), 'a closed section of the room list', { world });
   }
 }
 
@@ -311,7 +324,7 @@ function settingsDialog(world) {
  * @param {object} world - The cucumber World.
  */
 async function openSettings(world) {
-  if (await ifShown(settingsDialog(world), noticeWait(world))) return;
+  if (await shownNow(world, settingsDialog(world))) return;
   await closeNotices(world);
   const button = roomHeader(world).getByRole('button', { name: 'Open room settings', exact: true });
   await shown(world, button, {
@@ -331,7 +344,7 @@ async function openSettings(world) {
  */
 async function memberList(world) {
   const list = world.page.getByRole('listbox', { name: 'Member list' });
-  if (await ifShown(list, noticeWait(world))) return list;
+  if (await shownNow(world, list)) return list;
   await closeNotices(world);
   const people = roomHeader(world).getByRole('button', { name: /^People/ });
   await shown(world, people, {
@@ -360,7 +373,7 @@ module.exports = {
   waitBudget, eventually, clickLocator, fillLocator, typeLocator, chooseOption, setChecked, ifShown, oneVisible,
   failure, isTimeout, excerpt, resolveUser,
   // this pack
-  PRESET, mergeSelectorPreset, sel, settings, noticeWait, serverName, account, escape, quoted, visibleTexts, headings,
+  PRESET, mergeSelectorPreset, sel, settings, noticeWait, shownNow, serverName, account, escape, quoted, visibleTexts, headings,
   openPage, shown, gone, closeNotices, press, userMenu, signedInAs, loginError, roomList, roomEntry, roomNames,
   openSections, roomHeader, inRoom, openRoom, dialog, settingsDialog, openSettings, memberList, timelineMessages,
   lastMessages,
