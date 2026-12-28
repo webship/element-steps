@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 (2026-12-28)
+
+- Optional notices are checked once after the page settles, with no literal 1500 ms (#4).
+- Needs webship-js ^2.0.25.
+
 ## 2.0.0 (2026-12-22)
 
 - First release: 25 steps for the Element web chat app (1.12) on a Matrix homeserver (Synapse 1.167), in five files:

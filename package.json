@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/element-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for the Element web chat app on a Matrix homeserver, a pack for webship-js (Playwright and Cucumber): signing in and out (with the identity check of a new device), the room list, creating a room, sending a message and seeing it in the timeline, inviting a second account, accepting or declining an invite, the members of a room, the room settings (name, topic, tabs) and leaving a room, all waited on through the app's own signals. The suite leaves every room it makes.",
   "main": "tests/step-definitions/chat-helpers.js",
   "files": [
@@ -63,11 +63,11 @@
     "node": ">= 24.0"
   },
   "peerDependencies": {
-    "webship-js": "^2.0.22"
+    "webship-js": "^2.0.25"
   },
   "devDependencies": {
     "tsx": "^4.23.0",
-    "webship-js": "^2.0.22"
+    "webship-js": "^2.0.25"
   },
   "overrides": {
     "@cucumber/cucumber": "^12"
